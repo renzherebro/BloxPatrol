@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="<img width="1278" height="1230" alt="image" src="https://github.com/user-attachments/assets/4cf83f5a-9f71-49f0-b24a-c854bbfe7d37" />
+  <img src="<img width="1278" height="1230" alt="image" src="https://github.com/user-attachments/assets/f2c34826-477c-49f2-a118-dfd162b211f0" />
 " width="145" alt="BloxPatrol Logo">
 </p>
 
