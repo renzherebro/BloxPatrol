@@ -1,6 +1,7 @@
 
 <p align="center">
-  <img src="assets/logo.webp" width="145" alt="BloxPatrol Logo">
+  <img src="<img width="1278" height="1230" alt="image" src="https://github.com/user-attachments/assets/4cf83f5a-9f71-49f0-b24a-c854bbfe7d37" />
+" width="145" alt="BloxPatrol Logo">
 </p>
 
 <h1 align="center">BloxPatrol</h1>
