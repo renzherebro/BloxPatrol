@@ -33,7 +33,11 @@
 ---
 
 <p align="center">
-  <img src="PASTE_YOUR_APPLICATION_SCREENSHOT_URL_HERE" width="95%" alt="BloxPatrol Application">
+  <img src="https://github.com/user-attachments/assets/ff49d708-9504-4c68-baf4-2ecdaf52dcc5" width="95%" alt="BloxPatrol Application">
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/747b5277-158b-43ab-aa18-9b0e8c69b2d8" width="95%" alt="BloxPatrol Application">
 </p>
 
 ---
