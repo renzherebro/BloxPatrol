@@ -20,6 +20,7 @@ def replace(src, dst):
 os.replace = replace
 
 import app, features, pro, ratings
+from version import VERSION
 
 q = lambda s: "'" + str(s).replace("'", "''") + "'"
 
@@ -45,6 +46,23 @@ $s=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatte
 Register-ScheduledTask 'BloxPatrol App' -Force -Settings $s -Action (New-ScheduledTaskAction -Execute "$dir\BloxPatrol.exe" -Argument '--tray') -Principal (New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive) | Out-Null
 Register-ScheduledTask 'BloxPatrol Guard' -Force -Settings $s -Trigger @((New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTaskTrigger -AtLogOn)) -Action (New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\guard.ps1`"") -Principal (New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest) | Out-Null
 Start-ScheduledTask 'BloxPatrol Guard'
+Set-Content "$dir\version.txt" $ver
+@'
+[Net.ServicePointManager]::SecurityProtocol='Tls12'
+$dir='C:\Program Files\BloxPatrol'
+$r=Invoke-RestMethod 'https://api.github.com/repos/renzherebro/BloxPatrol/releases/latest' -Headers @{'User-Agent'='BloxPatrol'}
+$a=$r.assets | ? name -eq 'BloxPatrol.exe'
+$v=$r.tag_name.TrimStart('v')
+if(-not $a.digest -or [version]$v -le [version](Get-Content "$dir\version.txt")){return}
+Invoke-WebRequest $a.browser_download_url -OutFile "$dir\new.exe" -UseBasicParsing
+if(('sha256:'+(Get-FileHash "$dir\new.exe").Hash) -ne $a.digest){Remove-Item "$dir\new.exe";return}
+Remove-Item "$dir\old.exe" -EA 0
+Rename-Item "$dir\BloxPatrol.exe" 'old.exe'
+Move-Item "$dir\new.exe" "$dir\BloxPatrol.exe"
+Set-Content "$dir\version.txt" $v
+Stop-Process -Name BloxPatrol -Force -EA 0
+'@ | Set-Content "$dir\update.ps1" -Encoding UTF8
+Register-ScheduledTask 'BloxPatrol Update' -Force -Trigger (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Hours 6)) -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) -Action (New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\update.ps1`"") -Principal (New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest) | Out-Null
 Write-Host 'Tamper Protection is on.'
 } catch { Write-Host "FAILED: $_" -ForegroundColor Red }
 Read-Host 'Press Enter to close'
@@ -52,7 +70,7 @@ Read-Host 'Press Enter to close'
 
 REMOVE = r"""$ErrorActionPreference='Stop'
 try {
-'BloxPatrol Guard','BloxPatrol App' | % { Stop-ScheduledTask $_ -EA 0; Unregister-ScheduledTask $_ -Confirm:$false -EA 0 }
+'BloxPatrol Update','BloxPatrol Guard','BloxPatrol App' | % { Stop-ScheduledTask $_ -EA 0; Unregister-ScheduledTask $_ -Confirm:$false -EA 0 }
 Stop-Process -Name BloxPatrol -Force -EA 0; Start-Sleep 2
 New-Item -ItemType Directory -Force $old | Out-Null
 Copy-Item 'C:\ProgramData\BloxPatrol\RobloxGameBlocker\*' $old -Recurse -Force
@@ -141,12 +159,35 @@ class Shielded(ratings.Rated):
     def action(self, q):  # the website's Block buttons cover every area too
         kind = q.get("action")
         if kind == "add" or (kind == "game" and q.get("mode") in ("block", "allow")):
-            row = next((r for r in self.recently_played() if q.get("id") in r["ids"]), None)
+            raw = str(q.get("id", "")).strip()
+            link = re.search(r"games/(\d+)", raw)  # a pasted Roblox link works too
+            place = link[1] if link else raw
+            if not place.isdecimal():  # a game name: find it among games already played
+                wanted = same_name(raw or str(q.get("name") or "")) if (raw or q.get("name")) else ""
+                known = self.recently_played(days=30, top=100)
+                found = [r for r in known if wanted and same_name(r["name"]) == wanted] or \
+                        [r for r in known if len(wanted) > 2 and wanted in same_name(r["name"])]
+                if len(found) != 1:
+                    return False, "That game isn't in the last 30 days of play. Paste its Roblox link in the Place ID box."
+                place = found[0]["id"]
+            row = next((r for r in self.recently_played() if place in r["ids"]), None)
+            game = self.game_for(place) or next((g for g in self.games if g["id"] == place), None)
+            if not row and (kind == "add" or game):
+                ids = game["ids"] if game else [place]
+                typed = str(q.get("name") or "").strip()
+                row = {"id": ids[0], "ids": ids, "name": typed or self.title(place)}
             if row:
                 self.set_played(row, kind == "add" or q["mode"] == "block")
-                self.show(self.tab)
+                try:
+                    self.show(self.tab)
+                except Exception:  # already saved; only the desktop redraw failed
+                    self.log_error()
                 return True, "Saved on the child's PC."
-        return super().action(q)
+        ok, message = super().action(q)
+        if not ok:  # record what was refused, so it can be traced
+            with open(ratings.suite.ROOT / "remote_error.log", "a", encoding="utf-8") as f:
+                f.write(f"--- refused: action={kind!r} id={q.get('id')!r} mode={q.get('mode')!r}: {message}\n")
+        return ok, message
 
     def join_areas(self):
         """A new area of a listed experience (same experience ID) gets the same rules."""
@@ -209,7 +250,7 @@ class Shielded(ratings.Rated):
         self.save_usage()
         real = CHILD_APPDATA + r"\RobloxGameBlocker"
         user = os.environ.get("USERDOMAIN", ".") + "\\" + os.environ.get("USERNAME", "")
-        self.run_as_admin(INSTALL, exe=sys.executable, old=real, user=user)
+        self.run_as_admin(INSTALL, exe=sys.executable, old=real, user=user, ver=VERSION if VERSION != "0" else "0.0")
 
     def unprotect(self):
         if self.verify_password("Enter your password to turn off Tamper Protection."):

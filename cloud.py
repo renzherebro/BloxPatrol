@@ -62,7 +62,9 @@ class Cloud(remote.Remote):
             q = json.loads(box.decrypt(raw[:12], raw[12:], b"req"))
         except Exception:
             return None  # not made with our key
-        now, ident = time.time(), str(q.get("id"))
+        now, ident = time.time(), str(q.get("id"))  # "id" here is the request number
+        if "target" in q:
+            q["id"] = q.pop("target")  # the game or profile the parent chose
         self.nonces = {k: t for k, t in self.nonces.items() if now - t < 300}
         if ident in self.nonces:
             return None  # replayed

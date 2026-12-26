@@ -3,7 +3,8 @@ import datetime as dt
 from pathlib import Path
 import tkinter as tk
 from PIL import Image, ImageDraw
-import shield, app, parental, custom, logo
+import shield, app, parental, custom, logo, updater, sys, threading, time
+from version import VERSION
 
 custom.THEMES["Dark"] = ("#0c0b17", "#121022", "#1a1830", "#2d2950", "#f2f0ff", "#a5a1cc")
 AMBER = "#fbbf24"
@@ -61,6 +62,46 @@ def draw_banner(width, height, bg, accent):
 
 class Skinned(shield.Shielded):
     since, state_shown = None, None
+    update_ready, update_note = False, ""
+
+    # ----- updates (with Tamper Protection on, a Windows task does this instead) -----
+    def run(self):
+        threading.Thread(target=self.update_loop, daemon=True).start()
+        super().run()
+
+    def update_loop(self):
+        time.sleep(30)
+        while not self.update_ready:
+            self.check_update()
+            time.sleep(6 * 3600)
+
+    def check_update(self):
+        if not getattr(sys, "frozen", False) or VERSION == "0" or shield.DATA.exists():
+            return
+        try:
+            found = updater.newer(VERSION)
+            if found:
+                updater.install(found[1], sys.executable)
+                self.update_ready = True  # the main thread restarts the app
+            self.update_note = "Installing…" if found else "Up to date"
+        except Exception:
+            self.update_note = "Could not check for updates"
+            self.log_error()
+
+    def apply_update(self):
+        self.save_usage()
+        updater.restart_after_exit(sys.executable)
+        self.stop_event.set()
+        if self.icon:
+            self.icon.stop()
+        self.root.destroy()
+
+    def settings_page(self):
+        super().settings_page()
+        c = self.card()
+        app.button(c, "Check for updates", lambda: threading.Thread(target=self.check_update, daemon=True).start()).pack(side="right")
+        app.label(c, f"Version {VERSION if VERSION != '0' else '(test build)'}", app.FB).pack(anchor="w")
+        app.label(c, self.update_note or "Updates install automatically.", fg=app.MUTED).pack(anchor="w")
 
     def make_image(self):  # tray icon
         return logo.image(64)
@@ -153,6 +194,8 @@ class Skinned(shield.Shielded):
                        app.LINE if on else app.ACCENT, app.HOVER).pack()
 
     def tick(self):
+        if self.update_ready and not self.busy:
+            return self.apply_update()
         super().tick()
         self.refresh_status()
 
