@@ -1,30 +1,37 @@
-# 🛡️ BloxPatrol
 
-### A smarter way to manage Roblox screen time.
+<p align="center">
+  <img src="assets/logo.webp" width="145" alt="BloxPatrol Logo">
+</p>
 
-BloxPatrol is a Windows parental control application designed to help parents manage how their children play Roblox. Set gaming limits, control access to specific experiences, create schedules, and monitor activity — all from one place.
+<h1 align="center">BloxPatrol</h1>
 
-**Set boundaries. Manage playtime. Stay informed.**
+<p align="center">
+  A smarter way to manage Roblox screen time.
+  <br>
+  <strong>Set boundaries. Manage playtime. Stay informed.</strong>
+</p>
 
----
+<p align="center">
+  BloxPatrol is a Windows parental control application designed to help parents manage how their children play Roblox.
+  <br>
+  Set gaming limits, control access to specific experiences, create schedules, and monitor activity — all from one place.
+</p>
 
-## 📸 Screenshots
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-Windows-blue?logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/Language-Python-yellow?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/github/license/renzherebro/BloxPatrol" alt="License">
+</p>
 
-### Desktop Dashboard
-<img width="1439" height="847" alt="image" src="https://github.com/user-attachments/assets/b1f5a254-c449-4f24-848c-54719a8691bd" />
-
-
-### Game Management
-<img width="1439" height="847" alt="image" src="https://github.com/user-attachments/assets/32141d93-0060-4b3b-80b6-c5d83ae4e0d0" />
-
-
-### Time Limits & Schedules
-<img width="1439" height="847" alt="image" src="https://github.com/user-attachments/assets/fee47093-11e0-407b-8929-623c8225186f" />
-
-
-### Remote Access
-<img width="1438" height="843" alt="image" src="https://github.com/user-attachments/assets/b6d04c69-621a-4104-a099-aee1a19429de" />
-
+<p align="center">
+  <a href="https://github.com/renzherebro/BloxPatrol/releases">Download</a>
+  ·
+  <a href="https://github.com/renzherebro/BloxPatrol">Website</a>
+  ·
+  <a href="https://github.com/renzherebro/BloxPatrol/issues">Support</a>
+  ·
+  <a href="https://github.com/renzherebro/BloxPatrol">Source Code</a>
+</p>
 
 ---
 
@@ -90,28 +97,22 @@ No additional runtime or software installation is required for the distributed a
 
 ## ⚠️ Important Information & Limitations
 
-**Game Detection**
-
+### Game Detection
 BloxPatrol detects Roblox experiences using Roblox's local log files. A game may begin loading before BloxPatrol identifies it and applies the configured rule. Roblox updates may also affect detection.
 
-**Windows Administrator Access**
-
+### Windows Administrator Access
 BloxPatrol is not completely tamper-proof. A child with Windows administrator privileges can bypass its restrictions. Using a standard Windows account for the child is recommended.
 
-**Tamper Protection**
-
+### Tamper Protection
 The optional Tamper Protection feature can reopen BloxPatrol if the application is closed. However, it cannot prevent a determined user from modifying application settings or files.
 
-**Remote Access**
-
+### Remote Access
 The monitored PC must be powered on, connected to the internet, and running BloxPatrol for remote access to work.
 
-**Windows Security Warning**
-
+### Windows Security Warning
 Windows may display an unknown publisher or SmartScreen warning because BloxPatrol is currently unsigned.
 
-**Additional Protection**
-
+### Additional Protection
 BloxPatrol is designed to complement Roblox's built-in parental controls, not replace them.
 
 ---
@@ -138,4 +139,8 @@ BloxPatrol was created to make Roblox parental controls more accessible, underst
 
 The goal is simple: give parents better tools to manage gaming time, set boundaries, and create a healthier balance between gaming and everyday life.
 
-**Take control. Set boundaries. Play responsibly.**
+<p align="center">
+  <strong>Take control. Set boundaries. Play responsibly.</strong>
+  <br><br>
+  Made with 💜 by <a href="https://github.com/renzherebro">renzherebro</a>
+</p>
