@@ -1,3 +1,4 @@
+
 <p align="center">
   <img src="https://github.com/user-attachments/assets/f2c34826-477c-49f2-a118-dfd162b211f0" width="145" alt="BloxPatrol Logo">
 </p>
@@ -12,24 +13,27 @@
 
 <p align="center">
   BloxPatrol is a Windows parental control application designed to help parents manage how their children play Roblox.
-  <br>
   Set gaming limits, control access to specific experiences, create schedules, and monitor activity — all from one place.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Windows-blue?logo=windows&logoColor=white" alt="Windows">
-  <img src="https://img.shields.io/badge/Language-Python-yellow?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/github/license/renzherebro/BloxPatrol" alt="License">
+  <img src="https://img.shields.io/badge/Platform-Windows-blue?logo=windows&logoColor=white">
+  <img src="https://img.shields.io/badge/Language-Python-yellow?logo=python&logoColor=white">
+  <img src="https://img.shields.io/github/license/renzherebro/BloxPatrol">
 </p>
 
 <p align="center">
   <a href="https://github.com/renzherebro/BloxPatrol/releases">Download</a>
   ·
-  <a href="https://github.com/renzherebro/BloxPatrol">Website</a>
-  ·
   <a href="https://github.com/renzherebro/BloxPatrol/issues">Support</a>
   ·
   <a href="https://github.com/renzherebro/BloxPatrol">Source Code</a>
+</p>
+
+---
+
+<p align="center">
+  <img src="PASTE_YOUR_APPLICATION_SCREENSHOT_URL_HERE" width="95%" alt="BloxPatrol Application">
 </p>
 
 ---
@@ -40,32 +44,32 @@
 - **Game Blocking** — Block specific Roblox games.
 - **Individual Time Limits** — Set daily playtime allowances for individual games.
 - **Game Categories** — Group games together and apply shared rules.
-- **Age Rating Protection** — Restrict games based on maturity ratings you assign.
+- **Age Rating Protection** — Restrict games based on assigned maturity ratings.
 
 ### ⏱️ Time Management
 - **Daily Playtime Limits** — Set an overall daily Roblox time allowance.
 - **Weekly Schedules** — Choose when Roblox can be played throughout the week.
 - **Study Mode** — Temporarily restrict gaming during homework, bedtime, or family time.
-- **Extra Playtime** — Grant additional gaming time whenever needed.
+- **Extra Playtime** — Grant additional gaming time when needed.
 
 ### 📊 Activity & Reports
 - **Playtime Analytics** — Visualize daily and weekly gaming activity.
 - **Game History** — See which games were played and how long each was played.
 - **Weekly Reports** — Review activity summaries and export reports as PDF files.
-- **Notifications** — Get notified about time limits, schedule changes, and other important events.
+- **Notifications** — Get notified about time limits, schedule changes, and important events.
 
 ### 📱 Remote Access
 - **Remote Dashboard** — Access controls and activity through a mobile-friendly website.
 - **QR Code Connection** — Connect your phone by scanning a QR code.
 - **Encrypted Communication** — Encrypted communication between your PC and browser.
-- **Connection Status** — Check whether your PC is online and when it last checked in.
+- **Connection Status** — Check whether your PC is online.
 
 ### ⚙️ Additional Features
 - **Multiple Profiles** — Create separate configurations for different children.
 - **Parent Password** — Protect access to application settings.
-- **Backup & Restore** — Save your configuration and restore it whenever needed.
+- **Backup & Restore** — Save and restore your configuration.
 - **Customization** — Personalize the application with themes and accent colours.
-- **System Tray Support** — Keep BloxPatrol running quietly in the background.
+- **System Tray Support** — Keep BloxPatrol running in the background.
 - **Windows Startup** — Automatically launch BloxPatrol when Windows starts.
 - **Tamper Protection** — Optionally reopen the application if it gets closed.
 
@@ -73,12 +77,11 @@
 
 ## 🚀 Getting Started
 
-No additional software installation is required.
-
-1. **Download** — Download and open `BloxPatrol.exe`.
-2. **Set Up** — Create a parent password.
-3. **Configure** — Add Roblox games and configure your rules.
-4. **Connect** — Open Remote Access, scan the QR code with your phone, and connect to your dashboard.
+1. **Download** — Download BloxPatrol from the [Releases](https://github.com/renzherebro/BloxPatrol/releases) page.
+2. **Launch** — Open `BloxPatrol.exe`.
+3. **Set Up** — Create a parent password.
+4. **Configure** — Add Roblox games and configure your rules.
+5. **Connect** — Open Remote Access and scan the QR code with your phone.
 
 You're all set!
 
@@ -87,10 +90,8 @@ You're all set!
 ## 💻 System Requirements
 
 - Windows PC.
-- Internet connection for remote access.
 - Roblox installed on the monitored computer.
-
-No additional runtime or software installation is required for the distributed application.
+- Internet connection for remote access.
 
 ---
 
@@ -100,7 +101,7 @@ No additional runtime or software installation is required for the distributed a
 BloxPatrol detects Roblox experiences using Roblox's local log files. A game may begin loading before BloxPatrol identifies it and applies the configured rule. Roblox updates may also affect detection.
 
 ### Windows Administrator Access
-BloxPatrol is not completely tamper-proof. A child with Windows administrator privileges can bypass its restrictions. Using a standard Windows account for the child is recommended.
+BloxPatrol is not completely tamper-proof. A child with Windows administrator privileges may bypass its restrictions. Using a standard Windows account is recommended.
 
 ### Tamper Protection
 The optional Tamper Protection feature can reopen BloxPatrol if the application is closed. However, it cannot prevent a determined user from modifying application settings or files.
@@ -121,6 +122,24 @@ BloxPatrol is designed to complement Roblox's built-in parental controls, not re
 - Remote communication is encrypted.
 - Remote access requires an explicit connection between your phone and PC.
 - Your PC must remain online for remote commands and updates to work.
+
+---
+
+## ⭐ Support BloxPatrol
+
+Enjoying BloxPatrol? Consider giving the project a star on GitHub! ⭐
+
+Your support helps BloxPatrol reach more people, grow as a project, and motivates further development.
+
+<p align="center">
+  <a href="https://github.com/renzherebro/BloxPatrol">
+    <img src="https://img.shields.io/github/stars/renzherebro/BloxPatrol?style=for-the-badge&logo=github&color=8B5CF6&label=Star%20BloxPatrol" alt="Star BloxPatrol on GitHub">
+  </a>
+</p>
+
+<p align="center">
+  <strong>Every star makes a difference. Thank you for your support! 💜</strong>
+</p>
 
 ---
 
