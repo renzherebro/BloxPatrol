@@ -96,7 +96,19 @@ class Skinned(shield.Shielded):
             self.icon.stop()
         self.root.destroy()
 
+    def recovery_section(self):
+        """Its own block at the very top of Settings, so parents don't miss it."""
+        saved = self.has_recovery()
+        app.label(self.body, "Password Recovery", app.FH).pack(anchor="w", pady=(0, app.px(8)))
+        c = self.card()
+        app.button(c, "Replace code" if saved else "Create recovery code", self.recovery_setup).pack(side="right")
+        app.label(c, "✓ Recovery code created" if saved else "⚠ No recovery code yet", app.FH,
+                  app.GREEN if saved else AMBER).pack(anchor="w")
+        app.label(c, "Keep it somewhere your child can't find it." if saved else
+                  "Without it, a forgotten password can't be reset.", fg=app.MUTED).pack(anchor="w")
+
     def settings_page(self):
+        self.recovery_section()
         super().settings_page()
         c = self.card()
         app.button(c, "Check for updates", lambda: threading.Thread(target=self.check_update, daemon=True).start()).pack(side="right")

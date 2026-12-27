@@ -1,5 +1,5 @@
 """Dark dashboard for BloxPatrol. Detection and hashing stay in Roblox_Game_Blocker.py."""
-import base64, ctypes, json, secrets, subprocess, sys, threading
+import base64, ctypes, json, secrets, subprocess, sys, threading, time
 import tkinter as tk
 from tkinter import font as tkfont
 from pathlib import Path
@@ -15,6 +15,7 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 APP = "RobloxGameBlocker"
 S = 1.0  # display scale
 GAP, SIDE, ON = 1, "left", "white"
+CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I
 
 def px(n): return int(n * S)
 
@@ -106,9 +107,10 @@ def dark_title(win):
 class Dashboard(core.Guard):
     busy = False
     tab = "Games"
+    recovery_tries, recovery_blocked = 0, 0
 
-    def ask(self, title, fields=(), message="", ok="OK"):
-        """Modal dialog. Returns a list of values, or None if cancelled."""
+    def ask(self, title, fields=(), message="", ok="OK", link=None):
+        """Modal dialog. Returns a list of values, None if cancelled, or "link" for the extra button."""
         if self.busy:
             return None
         self.busy = True
@@ -132,6 +134,11 @@ class Dashboard(core.Guard):
         bar.pack(fill="x", pady=(px(18), 0))
         button(bar, ok, done).pack(side="right")
         button(bar, "Cancel", win.destroy, ROW, LINE).pack(side="right", padx=px(8))
+        if link:
+            def other():
+                result.append("link")
+                win.destroy()
+            button(bar, link, other, PANEL, LINE).pack(side="left", padx=(0, px(8)))
         win.bind("<Return>", done)
         win.bind("<Escape>", lambda e: win.destroy())
         win.update_idletasks()
@@ -164,8 +171,10 @@ class Dashboard(core.Guard):
             if hasattr(e.widget, "winfo_toplevel") and e.widget == e.widget.winfo_toplevel():
                 dark_title(e.widget)
         self.root.bind_all("<Map>", themed, add="+")
-        if not core.AUTH_FILE.exists() and not self.new_password("Create your password"):
-            sys.exit()  # nothing is protected yet, so cancelling just closes the app
+        if not core.AUTH_FILE.exists():
+            if not self.new_password("Create your password"):
+                sys.exit()  # nothing is protected yet, so cancelling just closes the app
+            self.new_recovery_code()
 
     def verify_password(self, reason="Enter your blocker password."):
         try:
@@ -174,13 +183,77 @@ class Dashboard(core.Guard):
         except Exception:
             self.ask("Password error", message="The password file is missing or damaged.")
             return False
-        v = self.ask("Password required", [("Password", True)], reason, "Unlock")
+        v = self.ask("Password required", [("Password", True)], reason, "Unlock", "Forgot password?")
+        if v == "link":
+            return self.recover_password()
         if v is None:
             return False
         if secrets.compare_digest(self.hash_password(v[0], salt), expected):
             return True
         self.ask("Incorrect password", message="That password is incorrect.")
         return False
+
+    # ----- password recovery (works offline; only a hash of the code is stored) -----
+    def clean_code(self, text):
+        return "".join(c for c in text.upper() if c in CODE_CHARS)
+
+    def has_recovery(self):
+        try:
+            return "rhash" in json.loads(core.AUTH_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            return False
+
+    def store_recovery(self, code):
+        """Save the hash of a new code, or remove the old one when code is None."""
+        data = json.loads(core.AUTH_FILE.read_text(encoding="utf-8"))
+        data.pop("rsalt", None)
+        data.pop("rhash", None)
+        if code:
+            salt = secrets.token_bytes(16)
+            data["rsalt"] = base64.b64encode(salt).decode()
+            data["rhash"] = base64.b64encode(self.hash_password(self.clean_code(code), salt)).decode()
+        core.AUTH_FILE.write_text(json.dumps(data), encoding="utf-8")
+
+    def new_recovery_code(self):
+        raw = "".join(secrets.choice(CODE_CHARS) for _ in range(16))
+        code = "-".join(raw[i:i+4] for i in range(0, 16, 4))
+        note = ("This is the only way back in if you forget your password. Write it down or photograph it, "
+                "and keep it away from your child. It is shown only once.")
+        if self.ask("Your recovery code", [("Recovery code", False, code)], note, "I saved it") is None:
+            return False  # not confirmed, so nothing changes
+        self.store_recovery(code)
+        return True
+
+    def recover_password(self):
+        """Set a new password using the recovery code. Returns True if it was changed."""
+        if not self.has_recovery():
+            self.ask("No recovery code", message="No recovery code was created for this password, so it cannot be reset here.")
+            return False
+        if time.time() < self.recovery_blocked:
+            self.ask("Please wait", message="Too many wrong codes. Try again in 5 minutes.")
+            return False
+        v = self.ask("Forgot password", [("Recovery code", False)], "Enter the code you saved.", "Continue")
+        if v is None:
+            return False
+        data = json.loads(core.AUTH_FILE.read_text(encoding="utf-8"))
+        given = self.hash_password(self.clean_code(v[0]), base64.b64decode(data["rsalt"]))
+        if not secrets.compare_digest(given, base64.b64decode(data["rhash"])):
+            self.recovery_tries += 1
+            if self.recovery_tries >= 5:
+                self.recovery_tries, self.recovery_blocked = 0, time.time() + 300
+            self.ask("Wrong code", message="That recovery code is not right.")
+            return False
+        self.recovery_tries = 0
+        if not self.new_password("Set a new password"):
+            return False  # the code still works for another try
+        self.store_recovery(None)  # each code works once
+        self.new_recovery_code()
+        return True
+
+    def recovery_setup(self):
+        if self.verify_password("Enter your password to create a recovery code."):
+            self.new_recovery_code()
+            self.refresh_settings()
 
     # ----- window -----
     def build(self):

@@ -35,8 +35,12 @@ class Guard:
 
     def save_password(self, password):
         salt = secrets.token_bytes(16)
-        data = {"salt": base64.b64encode(salt).decode(),
-                "hash": base64.b64encode(self.hash_password(password, salt)).decode()}
+        try:
+            data = json.loads(AUTH_FILE.read_text(encoding="utf-8"))  # keeps the recovery code
+        except Exception:
+            data = {}
+        data.update(salt=base64.b64encode(salt).decode(),
+                    hash=base64.b64encode(self.hash_password(password, salt)).decode())
         AUTH_FILE.write_text(json.dumps(data), encoding="utf-8")
 
     def ensure_password(self):
