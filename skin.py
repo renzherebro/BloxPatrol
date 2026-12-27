@@ -73,7 +73,7 @@ class Skinned(shield.Shielded):
         time.sleep(30)
         while not self.update_ready:
             self.check_update()
-            time.sleep(6 * 3600)
+            time.sleep(600)  # every 10 minutes
 
     def check_update(self):
         if not getattr(sys, "frozen", False) or VERSION == "0" or shield.DATA.exists():
@@ -106,6 +106,11 @@ class Skinned(shield.Shielded):
                   app.GREEN if saved else AMBER).pack(anchor="w")
         app.label(c, "Keep it somewhere your child can't find it." if saved else
                   "Without it, a forgotten password can't be reset.", fg=app.MUTED).pack(anchor="w")
+        email = self.get_email()
+        c = self.card()
+        app.button(c, "Change or remove" if email else "Add email", self.email_setup).pack(side="right")
+        app.label(c, "Recovery email", app.FH).pack(anchor="w")
+        app.label(c, email or "Optional. Get a reset code by email.", fg=app.MUTED).pack(anchor="w")
 
     def settings_page(self):
         self.recovery_section()

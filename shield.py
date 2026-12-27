@@ -62,7 +62,7 @@ Move-Item "$dir\new.exe" "$dir\BloxPatrol.exe"
 Set-Content "$dir\version.txt" $v
 Stop-Process -Name BloxPatrol -Force -EA 0
 '@ | Set-Content "$dir\update.ps1" -Encoding UTF8
-Register-ScheduledTask 'BloxPatrol Update' -Force -Trigger (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Hours 6)) -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) -Action (New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\update.ps1`"") -Principal (New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest) | Out-Null
+Register-ScheduledTask 'BloxPatrol Update' -Force -Trigger (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes 10)) -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) -Action (New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\update.ps1`"") -Principal (New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest) | Out-Null
 Write-Host 'Tamper Protection is on.'
 } catch { Write-Host "FAILED: $_" -ForegroundColor Red }
 Read-Host 'Press Enter to close'

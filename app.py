@@ -1,5 +1,6 @@
 """Dark dashboard for BloxPatrol. Detection and hashing stay in Roblox_Game_Blocker.py."""
-import base64, ctypes, json, secrets, subprocess, sys, threading, time
+import base64, ctypes, json, re, secrets, subprocess, sys, threading, time
+import urllib.error, urllib.request
 import tkinter as tk
 from tkinter import font as tkfont
 from pathlib import Path
@@ -15,6 +16,7 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 APP = "RobloxGameBlocker"
 S = 1.0  # display scale
 GAP, SIDE, ON = 1, "left", "white"
+MAIL_URL = "https://relay-bloxpatrol.renzherebro.workers.dev/mail"
 CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I
 
 def px(n): return int(n * S)
@@ -107,7 +109,7 @@ def dark_title(win):
 class Dashboard(core.Guard):
     busy = False
     tab = "Games"
-    recovery_tries, recovery_blocked = 0, 0
+    recovery_tries, recovery_blocked, mail_sent = 0, 0, 0
 
     def ask(self, title, fields=(), message="", ok="OK", link=None):
         """Modal dialog. Returns a list of values, None if cancelled, or "link" for the extra button."""
@@ -224,16 +226,106 @@ class Dashboard(core.Guard):
         self.store_recovery(code)
         return True
 
-    def recover_password(self):
-        """Set a new password using the recovery code. Returns True if it was changed."""
-        if not self.has_recovery():
-            self.ask("No recovery code", message="No recovery code was created for this password, so it cannot be reset here.")
+    # ----- recovery email (the relay sends the message) -----
+    def get_email(self):
+        try:
+            return json.loads(core.AUTH_FILE.read_text(encoding="utf-8")).get("email", "")
+        except Exception:
+            return ""
+
+    def set_email(self, email):
+        data = json.loads(core.AUTH_FILE.read_text(encoding="utf-8"))
+        data.pop("email", None)
+        if email:
+            data["email"] = email
+        core.AUTH_FILE.write_text(json.dumps(data), encoding="utf-8")
+
+    def masked(self, email):
+        name, _, site = email.partition("@")
+        return name[:1] + "***@" + site
+
+    def send_code(self, email, code, purpose):
+        """Ask the relay to email the code. Returns None, or what went wrong."""
+        body = json.dumps({"email": email, "code": code, "purpose": purpose}).encode()
+        request = urllib.request.Request(MAIL_URL, body, {"User-Agent": "BloxPatrol", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(request, timeout=15):
+                return None
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                return "Too many emails were requested today. Try again tomorrow."
+            return "The email could not be sent. Try again later."
+        except Exception:
+            return "Could not connect. Check the internet and try again."
+
+    def confirm_email(self, email, purpose):
+        """Email a 6 digit code and ask for it. True only if it is typed correctly."""
+        if time.time() - self.mail_sent < 60:
+            self.ask("Please wait", message="Wait a minute before asking for another email.")
             return False
+        code = "%06d" % secrets.randbelow(1000000)
+        error = self.send_code(email, code, purpose)
+        if error:
+            self.ask("Email not sent", message=error)
+            return False
+        self.mail_sent = expires = time.time()
+        expires += 600
+        note = f"We sent a code to {self.masked(email)}. Check spam too. It works for 10 minutes."
+        for _ in range(5):
+            v = self.ask("Check your email", [("6-digit code", False)], note, "Continue")
+            if v is None:
+                return False
+            if time.time() > expires:
+                break
+            if secrets.compare_digest(v[0].strip().encode(), code.encode()):
+                return True
+            note = "That code is not right. Check the email and try again."
+        self.ask("Code expired", message="Ask for a new code and try again.")
+        return False
+
+    def email_setup(self):
+        if not self.verify_password("Enter your password to change the recovery email."):
+            return
+        current = self.get_email()
+        if current:
+            v = self.ask("Recovery email", message=f"Current: {current}", ok="Change", link="Remove")
+            if v is None:
+                return
+            if v == "link":
+                self.set_email(None)
+                self.refresh_settings()
+                return
+        v = self.ask("Recovery email", [("Your email", False)],
+                     "Use an email your child cannot open. We will send it a code.", "Send code")
+        if v is None:
+            return
+        email = v[0].strip()
+        if not re.fullmatch(r'[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+', email):
+            self.ask("Check the email", message="That does not look like an email address.")
+        elif self.confirm_email(email, "verify"):
+            self.set_email(email)
+            self.refresh_settings()
+
+    def recover_password(self):
+        """Set a new password with the recovery code or an emailed code. True if it was changed."""
+        email, saved = self.get_email(), self.has_recovery()
+        if not saved and not email:
+            self.ask("No recovery set up", message="No recovery code or email was set up, so the password cannot be reset here.")
+            return False
+        if not saved:
+            v = "link" if self.ask("Forgot password", message=f"Email a code to {self.masked(email)}?", ok="Send code") is not None else None
+        else:
+            if not email and time.time() < self.recovery_blocked:
+                self.ask("Please wait", message="Too many wrong codes. Try again in 5 minutes.")
+                return False
+            v = self.ask("Forgot password", [("Recovery code", False)], "Enter the code you saved.", "Continue",
+                         "Email me a code" if email else None)
+        if v is None:
+            return False
+        if v == "link":
+            return self.confirm_email(email, "reset") and self.new_password("Set a new password")
         if time.time() < self.recovery_blocked:
             self.ask("Please wait", message="Too many wrong codes. Try again in 5 minutes.")
-            return False
-        v = self.ask("Forgot password", [("Recovery code", False)], "Enter the code you saved.", "Continue")
-        if v is None:
             return False
         data = json.loads(core.AUTH_FILE.read_text(encoding="utf-8"))
         given = self.hash_password(self.clean_code(v[0]), base64.b64decode(data["rsalt"]))
