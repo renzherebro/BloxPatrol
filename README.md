@@ -19,7 +19,6 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows-blue?logo=windows&logoColor=white">
   <img src="https://img.shields.io/badge/Language-Python-yellow?logo=python&logoColor=white">
-  <img src="https://img.shields.io/github/license/renzherebro/BloxPatrol">
 </p>
 
 <p align="center">
