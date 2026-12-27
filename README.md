@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/747b5277-158b-43ab-aa18-9b0e8c69b2d8" width="95%" alt="BloxPatrol Application">
+  <img src="https://github.com/user-attachments/assets/d783ff88-5400-4102-be65-76cf70af2a53" width="95%" alt="BloxPatrol Application">
 </p>
 
 ---
